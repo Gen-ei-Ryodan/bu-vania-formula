@@ -65,12 +65,11 @@
                             <div class="grid-form-row">
                                 <div class="field">
                                     <div class="label">Item</div>
-                                    <select data-name="item_id">
-                                        <option value="">- Pilih Item -</option>
-                                        @foreach ($items as $item)
-                                            <option value="{{ $item->id }}">{{ $item->name }}</option>
-                                        @endforeach
-                                    </select>
+                                    <div class="item-combo" style="position: relative;">
+                                        <input type="text" class="item-combo-text" placeholder="Cari item..." autocomplete="off">
+                                        <input type="hidden" data-name="item_id" value="">
+                                        <div class="item-combo-menu" style="display: none; position: absolute; z-index: 50; top: calc(100% + 4px); left: 0; right: 0; max-height: 240px; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.12);"></div>
+                                    </div>
                                 </div>
                                 <div class="field">
                                     <div class="label">Percentage (%)</div>
@@ -134,7 +133,8 @@
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         const units = @json($unitsData ?? []);
-        const items = @json($itemsData ?? []);
+        window.items = @json($itemsData ?? []);
+        const items = window.items;
         const baseWeightInput = document.getElementById('base-weight-value');
         const baseWeightUnit = document.getElementById('base-weight-unit');
 
@@ -239,6 +239,7 @@
             const clone = template.content.firstElementChild.cloneNode(true);
             listContainer.appendChild(clone);
             clone.querySelector('[data-name="item_id"]').value = item.item_id;
+            clone.querySelector('.item-combo-text').value = (item.item && item.item.name) || window.itemNames[item.item_id] || '';
             clone.querySelector('[data-name="percentage"]').value = item.percentage;
             clone.querySelector('[data-calc-percentage]').value = item.weight_kg;
             if (kgUnitId) clone.querySelector('[data-name="weight_unit_id"]').value = kgUnitId;
@@ -272,4 +273,6 @@
     });
     </script>
     @endpush
+
+    @include('dashboard.concepts._item-quick')
 </x-layouts.dashboard>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Concept;
 use App\Models\ConceptItem;
+use App\Models\Category;
 use App\Models\Item;
 use App\Models\Pembuat;
 use App\Models\Unit;
@@ -46,6 +47,7 @@ class ConceptController extends Controller
 
         return view('dashboard.concepts.create', [
             'items' => Item::query()->with('priceUnit')->orderBy('name')->get(),
+            'categories' => Category::query()->orderBy('name')->get(),
             'units' => Unit::query()->orderBy('name')->get(),
             'pembuats' => Pembuat::query()->orderBy('name')->get(),
             'unitsData' => $unitsMap,
@@ -209,6 +211,7 @@ class ConceptController extends Controller
         return view('dashboard.concepts.edit', [
             'concept' => $concept,
             'items' => Item::query()->with('priceUnit')->orderBy('name')->get(),
+            'categories' => Category::query()->orderBy('name')->get(),
             'units' => Unit::query()->orderBy('name')->get(),
             'pembuats' => Pembuat::query()->orderBy('name')->get(),
             'unitsData' => $unitsMap,

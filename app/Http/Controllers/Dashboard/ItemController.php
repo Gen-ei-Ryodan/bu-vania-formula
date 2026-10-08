@@ -44,6 +44,32 @@ class ItemController extends Controller
         return redirect()->route('items.index')->with('ok', 'Item dibuat.');
     }
 
+    public function storeQuick(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'default_unit_id' => ['required', 'integer', 'exists:units,id'],
+            'price' => ['required', 'numeric', 'gt:0'],
+            'price_unit_value' => ['required', 'numeric', 'gt:0'],
+            'price_unit_id' => ['required', 'integer', 'exists:units,id'],
+        ]);
+
+        $this->ensureCompatibleUnits($validated);
+
+        $item = Item::query()->create($validated);
+        $item->load('priceUnit');
+
+        return response()->json([
+            'id' => $item->id,
+            'name' => $item->name,
+            'price' => (float) $item->price,
+            'price_unit_value' => (float) $item->price_unit_value,
+            'price_unit_conversion_to_kg' => (float) ($item->priceUnit?->conversion_to_kg ?? 0),
+            'price_unit_dimension' => $item->priceUnit?->dimension,
+        ]);
+    }
+
     public function edit(Item $item)
     {
         return view('dashboard.items.edit', [

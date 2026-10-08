@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('/categories', CategoryController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('/pembuats', PembuatController::class)->except(['show']);
         Route::resource('/items', ItemController::class)->except(['show']);
+        Route::post('/items/quick', [ItemController::class, 'storeQuick'])->name('items.quick');
         Route::resource('/concepts', ConceptController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy']);
         Route::resource('/locations', LocationController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
         Route::post('/locations/{location}/cages', [LocationController::class, 'storeCage'])->name('locations.cages.store');
