@@ -165,7 +165,7 @@
             const weight = (parseFloat(weightInput.value) || 0) * getUnitConversion(unitSelect.value);
             const baseKg = getBaseKg();
             if (baseKg > 0 && weight > 0) {
-                pctInput.value = ((weight / baseKg) * 100).toFixed(2);
+                pctInput.value = ((weight / baseKg) * 100).toFixed(4);
             } else { pctInput.value = ''; }
 
             const item = items[row.querySelector('[data-name="item_id"]').value];

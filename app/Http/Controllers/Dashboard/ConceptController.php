@@ -56,8 +56,29 @@ class ConceptController extends Controller
         ]);
     }
 
+    private function sanitizeNumericInput(Request $request): void
+    {
+        $input = $request->all();
+        if (isset($input['base_weight_value']) && is_string($input['base_weight_value'])) {
+            $input['base_weight_value'] = str_replace(',', '.', trim($input['base_weight_value']));
+        }
+        if (isset($input['items']) && is_array($input['items'])) {
+            foreach ($input['items'] as $index => $row) {
+                if (isset($row['percentage']) && is_string($row['percentage'])) {
+                    $input['items'][$index]['percentage'] = str_replace(',', '.', trim($row['percentage']));
+                }
+                if (isset($row['weight_value']) && is_string($row['weight_value'])) {
+                    $input['items'][$index]['weight_value'] = str_replace(',', '.', trim($row['weight_value']));
+                }
+            }
+        }
+        $request->replace($input);
+    }
+
     public function store(Request $request)
     {
+        $this->sanitizeNumericInput($request);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:concepts,name'],
             'pembuat_id' => ['nullable', 'integer', 'exists:pembuats,id'],
@@ -137,13 +158,13 @@ class ConceptController extends Controller
 
         $allocatedWeight = (float) $items->sum('weight_kg');
         $remainder = $baseWeightKg - $allocatedWeight;
-        if ($remainder < 0) {
+        if ($remainder < -0.0001) {
             throw ValidationException::withMessages([
                 'items' => ['Total weight melebihi base weight.'],
             ]);
         }
 
-        if ($remainder > 0 && $items->isNotEmpty()) {
+        if ($remainder > 0.0001 && $items->isNotEmpty()) {
             $items = $items->map(function (array $row, int $index) use ($remainder) {
                 if ($index === 0) {
                     $row['weight_kg'] = (float) $row['weight_kg'] + $remainder;
@@ -221,6 +242,8 @@ class ConceptController extends Controller
 
     public function update(Request $request, Concept $concept)
     {
+        $this->sanitizeNumericInput($request);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:concepts,name,'.$concept->id],
             'pembuat_id' => ['nullable', 'integer', 'exists:pembuats,id'],
@@ -300,13 +323,13 @@ class ConceptController extends Controller
 
         $allocatedWeight = (float) $items->sum('weight_kg');
         $remainder = $baseWeightKg - $allocatedWeight;
-        if ($remainder < 0) {
+        if ($remainder < -0.0001) {
             throw ValidationException::withMessages([
                 'items' => ['Total weight melebihi base weight.'],
             ]);
         }
 
-        if ($remainder > 0 && $items->isNotEmpty()) {
+        if ($remainder > 0.0001 && $items->isNotEmpty()) {
             $items = $items->map(function (array $row, int $index) use ($remainder) {
                 if ($index === 0) {
                     $row['weight_kg'] = (float) $row['weight_kg'] + $remainder;

@@ -30,13 +30,13 @@ class ProductionTabService
 
             $available = (float) $lockedProduction->target_weight_kg - (float) $used;
 
-            if ($inputWeightKg > $available) {
+            if (($inputWeightKg - $available) > 0.0001) {
                 throw ValidationException::withMessages([
                     'input_weight_kg' => ['TAB melebihi sisa kg yang tersedia.'],
                 ]);
             }
 
-            $remaining = $available - $inputWeightKg;
+            $remaining = max(0.0, $available - $inputWeightKg);
 
             return ProductionTab::query()->create([
                 'production_id' => $lockedProduction->id,

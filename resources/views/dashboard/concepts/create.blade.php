@@ -334,7 +334,7 @@
             const baseKg = getBaseKg();
 
             if (baseKg > 0 && weight > 0) {
-                pctInput.value = ((weight / baseKg) * 100).toFixed(2);
+                pctInput.value = ((weight / baseKg) * 100).toFixed(4);
             } else {
                 pctInput.value = '';
             }
