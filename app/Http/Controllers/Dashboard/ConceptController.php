@@ -101,6 +101,27 @@ class ConceptController extends Controller
         }
         $baseWeightKg = (float) $validated['base_weight_value'] * (float) $unit->conversion_to_kg;
 
+        // Hitung total berat riil dari item yang diisi beratnya
+        $totalInputWeightKg = 0.0;
+        $hasAnyWeightInput = false;
+        foreach ($validated['items'] as $row) {
+            if (array_key_exists('weight_value', $row) && $row['weight_value'] !== null && $row['weight_value'] !== '') {
+                $hasAnyWeightInput = true;
+                $rowUnitId = (int) ($row['weight_unit_id'] ?? 0);
+                if ($rowUnitId > 0) {
+                    $rowUnit = Unit::query()->find($rowUnitId);
+                    if ($rowUnit && $rowUnit->dimension === 'mass') {
+                        $totalInputWeightKg += (float) $row['weight_value'] * (float) $rowUnit->conversion_to_kg;
+                    }
+                }
+            }
+        }
+
+        // Jika total berat bahan melebihi base weight awal, adaptasikan base weight ke berat riil
+        if ($hasAnyWeightInput && $totalInputWeightKg > $baseWeightKg) {
+            $baseWeightKg = $totalInputWeightKg;
+        }
+
         $items = collect($validated['items'])->map(function (array $row) use ($baseWeightKg) {
             $hasPercentage = array_key_exists('percentage', $row) && $row['percentage'] !== null && $row['percentage'] !== '';
             $hasWeight = array_key_exists('weight_value', $row) && $row['weight_value'] !== null && $row['weight_value'] !== '';
@@ -265,6 +286,27 @@ class ConceptController extends Controller
             ]);
         }
         $baseWeightKg = (float) $validated['base_weight_value'] * (float) $unit->conversion_to_kg;
+
+        // Hitung total berat riil dari item yang diisi beratnya
+        $totalInputWeightKg = 0.0;
+        $hasAnyWeightInput = false;
+        foreach ($validated['items'] as $row) {
+            if (array_key_exists('weight_value', $row) && $row['weight_value'] !== null && $row['weight_value'] !== '') {
+                $hasAnyWeightInput = true;
+                $rowUnitId = (int) ($row['weight_unit_id'] ?? 0);
+                if ($rowUnitId > 0) {
+                    $rowUnit = Unit::query()->find($rowUnitId);
+                    if ($rowUnit && $rowUnit->dimension === 'mass') {
+                        $totalInputWeightKg += (float) $row['weight_value'] * (float) $rowUnit->conversion_to_kg;
+                    }
+                }
+            }
+        }
+
+        // Jika total berat bahan melebihi base weight awal, adaptasikan base weight ke berat riil
+        if ($hasAnyWeightInput && $totalInputWeightKg > $baseWeightKg) {
+            $baseWeightKg = $totalInputWeightKg;
+        }
 
         $items = collect($validated['items'])->map(function (array $row) use ($baseWeightKg) {
             $hasPercentage = array_key_exists('percentage', $row) && $row['percentage'] !== null && $row['percentage'] !== '';

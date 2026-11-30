@@ -416,11 +416,49 @@
         refreshRowNames();
 
         document.querySelector('form')?.addEventListener('submit', function (e) {
+            const baseKg = getBaseKg();
+            let totalItemKg = 0;
+            let hasWeightInput = false;
+
+            document.querySelectorAll('[data-repeatable-row]').forEach(row => {
+                const wVal = row.querySelector('[data-calc-percentage]').value;
+                if (wVal !== '' && !isNaN(parseFloat(wVal))) {
+                    hasWeightInput = true;
+                    const w = parseFloat(wVal) || 0;
+                    const conv = getUnitConversion(row.querySelector('[data-name="weight_unit_id"]').value);
+                    totalItemKg += w * conv;
+                }
+            });
+
+            // Jika total berat bahan melebihi berat dasar yang ditentukan
+            if (hasWeightInput && (totalItemKg - baseKg) > 0.0001) {
+                const baseUnitName = baseWeightUnit.options[baseWeightUnit.selectedIndex]?.text || 'kg';
+                const baseConv = getUnitConversion(baseWeightUnit.value);
+                const newBaseVal = (totalItemKg / baseConv);
+                const displayTotal = totalItemKg.toFixed(4).replace(/\.?0+$/, '');
+                const displayBase = baseKg.toFixed(4).replace(/\.?0+$/, '');
+
+                const confirmed = confirm(
+                    'Perhatian: Total berat bahan (' + displayTotal + ' kg) melebihi berat dasar yang ditentukan (' + displayBase + ' kg).\n\n' +
+                    'Berat dasar konsep akan otomatis disesuaikan menjadi ' + displayTotal + ' kg dan persentase dihitung ulang dari berat riil ini.\n\n' +
+                    'Lanjutkan simpan konsep?'
+                );
+
+                if (!confirmed) {
+                    e.preventDefault();
+                    return;
+                }
+
+                // Update nilai input berat dasar agar sinkron sebelum submit
+                baseWeightInput.value = Number(newBaseVal.toFixed(4));
+                recalcAll();
+            }
+
             let totalPct = 0;
             document.querySelectorAll('[data-repeatable-row]').forEach(row => {
                 totalPct += parseFloat(row.querySelector('[data-name="percentage"]').value) || 0;
             });
-            if (document.querySelectorAll('[data-repeatable-row]').length > 0 && Math.abs(totalPct - 100) > 0.01) {
+            if (document.querySelectorAll('[data-repeatable-row]').length > 0 && Math.abs(totalPct - 100) > 0.05) {
                 e.preventDefault();
                 alert('Total persen konsep harus 100%. Saat ini: ' + totalPct.toFixed(2) + '%');
             }
