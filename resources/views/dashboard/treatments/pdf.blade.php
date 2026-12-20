@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>Pengobatan #{{ $production->id }} — Program Formula</title>
     <style>
-        @page { margin: 3mm; size: A4 landscape; }
+        @page { margin: 3mm; size: A5 portrait; }
         html, body {
             font-family: 'DejaVu Sans', sans-serif;
             font-size: 7pt;
@@ -15,12 +15,12 @@
         }
 
         .card {
-            position: absolute;
+            position: relative;
             border: 0.4px solid #334155;
             border-radius: 2px;
             padding: 3px 4px;
             background: #fff;
-            overflow: hidden;
+
         }
 
         .card-header {
@@ -72,24 +72,8 @@
     </style>
 </head>
 <body>
-    @php
-        $p = $production;
-        $totalCards = $totalCards ?? 9;
-        $cols = $totalCards <= 4 ? 2 : 3;
-        $rows = (int) ceil($totalCards / $cols);
-        $colW = $cols === 2 ? 49.8 : 33.1;
-        $rowH = $rows === 1 ? 99.6 : ($rows === 2 ? 49.6 : 33.0);
-        $gap = 0.4;
-    @endphp
-
-    @for ($r = 0; $r < $rows; $r++)
-        @php $leftInRow = $totalCards - ($r * $cols); $thisRow = min($cols, $leftInRow); @endphp
-        @for ($c = 0; $c < $thisRow; $c++)
-            @php
-                $top = $r * ($rowH + $gap);
-                $left = $c * ($colW + $gap);
-            @endphp
-            <div class="card" style="top: {{ $top }}%; left: {{ $left }}%; width: {{ $colW }}%; height: {{ $rowH }}%;">
+    @php $p = $production; @endphp
+            <div class="card">
                 <div class="card-header">FORMULIR PENGOBATAN &mdash; {{ $p->name }}</div>
 
                 <table class="info-grid">
@@ -214,7 +198,5 @@
                     @endif
                 </div>
             </div>
-        @endfor
-    @endfor
 </body>
 </html>

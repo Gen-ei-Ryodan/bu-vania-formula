@@ -13,10 +13,15 @@
                 <div class="toolbar">
                     <div class="field" style="min-width: 240px;">
                         <div class="label">Cari Nama Konsep</div>
-                        <form method="GET" action="{{ route('concepts.index') }}" style="display: flex; gap: 8px;">
+                        <form method="GET" action="{{ route('concepts.index') }}" style="display: flex; flex-wrap: wrap; gap: 8px;">
                             <input type="text" name="name" value="{{ request('name') }}" placeholder="Cari nama konsep..." style="flex: 1;">
+                            <select name="is_active" aria-label="Filter status">
+                                <option value="">Semua Status</option>
+                                <option value="1" @selected(request('is_active') === '1')>Aktif</option>
+                                <option value="0" @selected(request('is_active') === '0')>Tidak Aktif</option>
+                            </select>
                             <button class="btn btn-primary" type="submit">Cari</button>
-                            @if (request()->anyFilled(['name']))
+                            @if (request()->anyFilled(['name', 'is_active']))
                                 <a href="{{ route('concepts.index') }}" class="btn">Reset</a>
                             @endif
                         </form>
@@ -41,6 +46,7 @@
                                 <th>Konsep Dari</th>
                                 <th style="width: 130px;">Tgl Mulai</th>
                                 <th style="width: 130px;">Berat Dasar</th>
+                                <th>Status</th>
                                 <th style="width: 200px;" class="cell-actions">Aksi</th>
                             </tr>
                         </thead>
@@ -52,6 +58,11 @@
                                     <td class="cell-muted">{{ $concept->pembuat?->name ?? '-' }}</td>
                                     <td class="cell-muted">{{ $concept->start_date?->format('d/m/Y') ?? '-' }}</td>
                                     <td>{{ formatWeight($concept->base_weight_kg) }} kg</td>
+                                    <td>
+                                        <span class="badge {{ $concept->is_active ? 'badge-success' : 'badge-danger' }}">
+                                            {{ $concept->is_active ? 'Aktif' : 'Tidak Aktif' }}
+                                        </span>
+                                    </td>
                                     <td class="cell-actions">
                                         <a class="btn btn-sm" href="{{ route('concepts.show', $concept) }}">Detail</a>
                                         <a class="btn btn-sm" href="{{ route('concepts.edit', $concept) }}">Edit</a>
@@ -64,7 +75,7 @@
                                 </tr>
                             @endforeach
                             @if ($concepts->isEmpty())
-                                <tr><td colspan="6" style="text-align: center; padding: 48px; color: var(--text-muted);">Belum ada data konsep.</td></tr>
+                                <tr><td colspan="7" style="text-align: center; padding: 48px; color: var(--text-muted);">Belum ada data konsep.</td></tr>
                             @endif
                         </tbody>
                     </table>

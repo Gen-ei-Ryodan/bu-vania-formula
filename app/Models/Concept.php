@@ -15,10 +15,12 @@ class Concept extends Model
         'base_weight_kg',
         'start_date',
         'notes',
+        'is_active',
     ];
 
     protected $casts = [
         'start_date' => 'date',
+        'is_active' => 'boolean',
     ];
 
     public function items(): HasMany

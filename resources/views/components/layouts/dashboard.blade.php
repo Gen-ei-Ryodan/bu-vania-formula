@@ -195,5 +195,10 @@
 </div>
 
 @stack('scripts')
+@if (request()->routeIs('*.create', '*.edit') || session('ok'))
+    <script src="{{ asset('js/form-drafts.js') }}" defer
+        data-user="{{ auth()->id() }}" data-success="{{ session()->has('ok') ? 1 : 0 }}"
+        data-errors="{{ $errors->any() ? 1 : 0 }}"></script>
+@endif
 </body>
 </html>

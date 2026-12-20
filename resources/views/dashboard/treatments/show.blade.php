@@ -37,18 +37,7 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
                     Edit
                 </a>
-                <div x-data="{ open: false }" style="position:relative;display:inline-block;">
-                    <button class="btn" @click="open = !open" @click.outside="open = false" type="button">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                        Cetak PDF &#9660;
-                    </button>
-                    <div x-show="open" x-cloak style="position:absolute;top:100%;right:0;z-index:50;background:#fff;border:1px solid var(--border,#E2E8F0);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);min-width:150px;padding:4px;margin-top:4px;">
-                        <a class="dropdown-item" href="{{ route('treatments.pdf', [$production, 'cards' => 2]) }}" style="display:block;padding:6px 12px;border-radius:6px;text-decoration:none;color:var(--text,#0F172A);font-size:13px;" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background=''">2 Copy</a>
-                        <a class="dropdown-item" href="{{ route('treatments.pdf', [$production, 'cards' => 4]) }}" style="display:block;padding:6px 12px;border-radius:6px;text-decoration:none;color:var(--text,#0F172A);font-size:13px;" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background=''">4 Copy</a>
-                        <a class="dropdown-item" href="{{ route('treatments.pdf', [$production, 'cards' => 6]) }}" style="display:block;padding:6px 12px;border-radius:6px;text-decoration:none;color:var(--text,#0F172A);font-size:13px;" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background=''">6 Copy</a>
-                        <a class="dropdown-item" href="{{ route('treatments.pdf', [$production, 'cards' => 9]) }}" style="display:block;padding:6px 12px;border-radius:6px;text-decoration:none;color:var(--text,#0F172A);font-size:13px;" onmouseover="this.style.background='#F1F5F9'" onmouseout="this.style.background=''">9 Copy</a>
-                    </div>
-                </div>
+                <a class="btn" href="{{ route('treatments.pdf', $production) }}">Cetak PDF</a>
                 <a class="btn btn-primary" href="{{ route('treatments.excel', $production) }}" style="background:#059669;border-color:#059669;">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                     Excel
@@ -349,13 +338,14 @@
             <div class="detail-card-header">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 <span>Golongan</span>
-                <form method="POST" action="{{ route('treatments.groups.store', $production) }}" class="inline-form" style="margin-left:auto;">
+                <form method="POST" action="{{ route('treatments.groups.store', $production) }}" data-add-batch="group" class="inline-form" style="margin-left:auto;">
                     @csrf
-                    <input type="text" name="name" placeholder="Nama Golongan" class="inline-input">
-                    <button class="btn btn-primary btn-sm" type="submit">Tambah</button>
+                    <input type="text" name="name" required maxlength="255" placeholder="Nama Golongan" class="inline-input">
+                    <button class="btn btn-primary btn-sm" type="submit">Tambah Golongan</button>
                 </form>
             </div>
             <div class="detail-card-body">
+                <div data-draft-batches="group"></div>
                 @forelse ($production->groups as $group)
                     <div class="group-card">
                         <div class="group-card-header">
@@ -368,25 +358,25 @@
                                 </form>
                             </div>
                         </div>
-                        <form method="POST" action="{{ route('treatments.groups.items.store', $group) }}" class="group-item-form">
+                        <form method="POST" action="{{ route('treatments.groups.items.store', $group) }}" data-batch-id="{{ $group->id }}" data-batch-type="group" class="group-item-form">
                             @csrf
-                            <select name="item_id" class="item-select">
+                            <select name="item_id" class="item-select" required>
                                 <option value="">Pilih Item</option>
                                 @foreach ($items as $item)
                                     <option value="{{ $item->id }}">{{ $item->name }}</option>
                                 @endforeach
                             </select>
-                            <input type="number" step="0.0001" name="weight_value" class="weight-input" placeholder="Berat">
+                            <input type="number" step="0.0001" name="weight_value" class="weight-input" required min="0.0001" placeholder="Berat">
                             <select name="weight_unit_id" class="unit-select">
                                 @foreach ($units as $unit)
-                                    <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                                    <option value="{{ $unit->id }}" data-conversion="{{ $unit->conversion_to_kg }}">{{ $unit->name }}</option>
                                 @endforeach
                             </select>
                             <label class="dosis-check">
                                 <input type="checkbox" name="is_dosis" value="1" class="dosis-toggle" data-group-id="{{ $group->id }}">
                                 <span>Dosis</span>
                             </label>
-                            <button class="btn btn-primary btn-sm" type="submit">Tambah</button>
+                            <button class="btn btn-primary btn-sm" type="submit">Tambah Item</button>
                         </form>
                         @if ($group->items->isNotEmpty())
                             <div class="table-modern-wrap">
@@ -416,7 +406,7 @@
                                                                 <option value="{{ $unit->id }}" @selected($gi->weight_input_unit_id == $unit->id)>{{ $unit->name }}</option>
                                                             @endforeach
                                                         </select>
-                                                        <button class="btn btn-sm" type="submit">Simpan</button>
+                                                        <button class="btn btn-sm" type="submit">Perbarui Berat</button>
                                                         <button type="button" class="btn btn-sm cancel-edit">Batal</button>
                                                     </form>
                                                 </td>
@@ -452,16 +442,16 @@
             <div class="detail-card-header">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                 <span>Tab (Split Batch)</span>
-                <form method="POST" action="{{ route('treatments.tabs.store', $production) }}" class="inline-form" style="margin-left:auto;">
+                <form method="POST" action="{{ route('treatments.tabs.store', $production) }}" data-add-batch="tab" class="inline-form" style="margin-left:auto;">
                     @csrf
-                    <input type="text" name="name" placeholder="Nama Tab" class="inline-input" style="width:130px;">
-                    <input type="number" step="0.0001" name="input_weight_value" placeholder="Ambil (kg)" class="inline-input" style="width:100px;">
+                    <input type="text" name="name" required maxlength="255" placeholder="Nama Tab" class="inline-input" style="width:130px;">
+                    <input type="number" step="0.0001" name="input_weight_value" required min="0.0001" placeholder="Ambil (kg)" class="inline-input" style="width:100px;">
                     <select name="input_weight_unit_id" class="inline-input" style="width:70px;">
                         @foreach ($units as $unit)
-                            <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                            <option value="{{ $unit->id }}" data-conversion="{{ $unit->conversion_to_kg }}">{{ $unit->name }}</option>
                         @endforeach
                     </select>
-                    <button class="btn btn-primary btn-sm" type="submit">Buat Tab</button>
+                    <button class="btn btn-primary btn-sm" type="submit">Tambah Tab</button>
                 </form>
             </div>
             <div class="detail-card-body">
@@ -479,6 +469,7 @@
                     </div>
                 @endif
 
+                <div data-draft-batches="tab"></div>
                 @forelse ($production->tabs as $tab)
                     <div class="group-card">
                         <div class="group-card-header">
@@ -492,25 +483,25 @@
                                 <button class="btn btn-sm btn-danger" type="submit">Hapus</button>
                             </form>
                         </div>
-                        <form method="POST" action="{{ route('treatments.tabs.items.store', $tab) }}" class="group-item-form">
+                        <form method="POST" action="{{ route('treatments.tabs.items.store', $tab) }}" data-batch-id="{{ $tab->id }}" data-batch-type="tab" class="group-item-form">
                             @csrf
-                            <select name="item_id" class="item-select">
+                            <select name="item_id" class="item-select" required>
                                 <option value="">Pilih Item</option>
                                 @foreach ($items as $item)
                                     <option value="{{ $item->id }}">{{ $item->name }}</option>
                                 @endforeach
                             </select>
-                            <input type="number" step="0.0001" name="weight_value" class="weight-input" placeholder="Berat">
+                            <input type="number" step="0.0001" name="weight_value" class="weight-input" required min="0.0001" placeholder="Berat">
                             <select name="weight_unit_id" class="unit-select">
                                 @foreach ($units as $unit)
-                                    <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                                    <option value="{{ $unit->id }}" data-conversion="{{ $unit->conversion_to_kg }}">{{ $unit->name }}</option>
                                 @endforeach
                             </select>
                             <label class="dosis-check">
                                 <input type="checkbox" name="is_dosis" value="1" class="dosis-toggle" data-tab-id="{{ $tab->id }}" data-remaining-kg="{{ $tab->remaining_weight_kg }}">
                                 <span>Dosis</span>
                             </label>
-                            <button class="btn btn-primary btn-sm" type="submit">Tambah</button>
+                            <button class="btn btn-primary btn-sm" type="submit">Tambah Item</button>
                         </form>
                         @if ($tab->items->isNotEmpty())
                             <div class="table-modern-wrap">
@@ -540,7 +531,7 @@
                                                                 <option value="{{ $unit->id }}" @selected($ti->weight_input_unit_id == $unit->id)>{{ $unit->name }}</option>
                                                             @endforeach
                                                         </select>
-                                                        <button class="btn btn-sm" type="submit">Simpan</button>
+                                                        <button class="btn btn-sm" type="submit">Perbarui Berat</button>
                                                         <button type="button" class="btn btn-sm cancel-edit">Batal</button>
                                                     </form>
                                                 </td>
@@ -571,6 +562,8 @@
     {{-- ============================================ --}}
     {{-- DOSIS MODAL --}}
     {{-- ============================================ --}}
+    @include('dashboard.production-batch-save')
+
     <div class="modal-overlay" id="dosis-modal" style="display:none;">
         <div class="modal">
             <div class="modal-header">
@@ -616,22 +609,10 @@
             document.querySelectorAll('[data-mode-toggle]').forEach(r => r.checked = r.value === 'tab');
             switchMode('tab');
         }
-        function panelHasUnsavedInputs(mode) {
-            const panel = document.getElementById(mode === 'golongan' ? 'mode-golongan' : 'mode-tab');
-            if (!panel) return false;
-            for (const el of panel.querySelectorAll('input[type="number"], input[type="text"], textarea')) { if (el.value.trim()) return true; }
-            for (const el of panel.querySelectorAll('select')) { if (el.selectedIndex > 0) return true; }
-            return false;
-        }
         document.querySelectorAll('[data-mode-toggle]').forEach(radio => {
             radio.addEventListener('click', function(e) {
                 const newMode = this.value;
                 if (newMode === currentMode) return;
-                if (panelHasUnsavedInputs(currentMode) && !confirm('Mengganti mode akan menghapus input yang belum disimpan. Lanjutkan?')) {
-                    e.preventDefault();
-                    document.querySelectorAll('[data-mode-toggle]').forEach(r => r.checked = r.value === currentMode);
-                    return;
-                }
                 switchMode(newMode);
                 currentMode = newMode;
             });
@@ -687,21 +668,28 @@
         document.getElementById('dosis-pakai').addEventListener('click', function() {
             const w = parseFloat(dosisWeight.value) || 0, c = parseFloat(dosisUnit.value) || 1, p = parseFloat(dosisPer.value) || 1, pc = parseFloat(dosisPerUnit.value) || 1;
             if (w <= 0) return;
-            const result = (((w * c) / (p * pc)) * dosisTargetKg);
+            const resultKg = ((w * c) / (p * pc)) * dosisTargetKg;
             const weightInput = activeForm.querySelector('.weight-input');
-            weightInput.value = result.toFixed(4);
-            weightInput.disabled = false;
             const unitSelect = activeForm.querySelector('select[name="weight_unit_id"]');
-            const kgOpt = Array.from(unitSelect.options).find(o => parseFloat(o.value) === 1);
-            if (kgOpt) kgOpt.selected = true;
+            const kgOption = Array.from(unitSelect.options).find(option => Number(option.dataset.conversion) === 1);
+            if (kgOption) kgOption.selected = true;
+
+            const conversion = Number(unitSelect.selectedOptions[0].dataset.conversion);
+            weightInput.value = (resultKg / conversion).toFixed(4);
+            weightInput.disabled = false;
+            weightInput.placeholder = 'Berat';
             unitSelect.disabled = false;
             dosisModal.style.display = 'none';
-            activeForm.submit();
+            activeForm = null;
+            pendingDosisToggle = null;
+            weightInput.focus();
         });
         document.getElementById('dosis-close').addEventListener('click', closeDosisModal);
         document.getElementById('dosis-close-btn').addEventListener('click', closeDosisModal);
-        document.querySelectorAll('.dosis-toggle').forEach(cb => {
-            cb.addEventListener('change', function() {
+        document.addEventListener('change', function(event) {
+            const toggle = event.target.closest('.dosis-toggle');
+            if (!toggle) return;
+            function handleDosisToggle() {
                 if (this.checked) {
                     const form = this.closest('form');
                     if (!form.querySelector('.item-select').value) { alert('Pilih item terlebih dahulu.'); this.checked = false; return; }
@@ -711,7 +699,8 @@
                     form.querySelector('.weight-input').disabled = false;
                     form.querySelector('select[name="weight_unit_id"]').disabled = false;
                 }
-            });
+            }
+            handleDosisToggle.call(toggle);
         });
         document.querySelectorAll('.btn-edit-weight').forEach(btn => {
             btn.addEventListener('click', function() {

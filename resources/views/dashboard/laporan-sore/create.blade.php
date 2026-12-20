@@ -363,6 +363,7 @@
             const tagsContainer = konsepRow.querySelector('[data-selected-items]');
             const selectedIds = e.detail.ids;
 
+            konsepRow.dataset.itemIds = JSON.stringify(selectedIds);
             // Rebuild tags
             tagsContainer.innerHTML = '';
             if (selectedIds.length === 0) {
@@ -378,13 +379,12 @@
                     e2.stopPropagation();
                     const removeId = parseInt(this.dataset.id);
                     const filtered = selectedIds.filter(i => i !== removeId);
-                    pickBtn.dispatchEvent(new CustomEvent('items-selected', { detail: { ids: filtered } }));
+                    pickBtn.dispatchEvent(new CustomEvent('items-selected', { bubbles: true, detail: { ids: filtered } }));
                 });
                 tagsContainer.appendChild(tag);
             });
 
-            // Store data attribute for submit
-            konsepRow.dataset.itemIds = JSON.stringify(selectedIds);
+
         });
 
         // Close modal on overlay click
@@ -481,7 +481,13 @@
                 headers: { 'Accept': 'application/json' }
             })
             .then(r => {
-                if (r.redirected) { window.location.href = r.url; return; }
+                if (r.redirected) {
+                    if (new URL(r.url).pathname.includes('/laporan-sore/')) {
+                        document.getElementById('laporan-sore-form').dispatchEvent(new Event('draft-complete'));
+                    }
+                    window.location.href = r.url;
+                    return;
+                }
                 return r.json().then(data => { throw data; });
             })
             .catch(err => {

@@ -143,7 +143,8 @@
             const data = concepts[id]; if (!data) { conceptPreview.innerHTML = ''; return; }
             const targetKg = getTargetKg();
             let html = '<div class="card" style="padding: 8px; font-size: 13px;"><div><strong>' + data.name + '</strong> \u2014 Target: ' + fmtNum(targetKg) + ' kg</div><table class="data" style="margin-top: 4px;"><thead><tr><th>Item</th><th>Berat (kg)</th><th>%</th></tr></thead><tbody>';
-            data.items.forEach(function (item) { const scaled = targetKg > 0 ? (targetKg * parseFloat(item.percentage) / 100) : 0; html += '<tr><td>' + (item.item || '-') + '</td><td>' + fmtNum(scaled) + '</td><td>' + fmtNum(item.percentage) + '%</td></tr>'; });
+            const totalWeight = data.items.reduce(function (sum, i) { return sum + (parseFloat(i.weight_kg) || 0); }, 0);
+            data.items.forEach(function (item) { const scaled = targetKg > 0 ? (totalWeight > 0 ? (targetKg * (parseFloat(item.weight_kg) || 0) / totalWeight) : (targetKg * parseFloat(item.percentage) / 100)) : 0; html += '<tr><td>' + (item.item || '-') + '</td><td>' + fmtNum(scaled) + '</td><td>' + fmtNum(item.percentage) + '%</td></tr>'; });
             html += '</tbody></table></div>';
             conceptPreview.innerHTML = html;
         }

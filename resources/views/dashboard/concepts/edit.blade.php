@@ -17,6 +17,13 @@
                             <input type="text" name="name" value="{{ old('name', $concept->name) }}" placeholder="Resep A" required>
                         </div>
                         <div class="field">
+                            <label class="label" for="concept-status">Status</label>
+                            <select id="concept-status" name="is_active">
+                                <option value="1" @selected((string) old('is_active', (int) $concept->is_active) === '1')>Aktif</option>
+                                <option value="0" @selected((string) old('is_active', (int) $concept->is_active) === '0')>Tidak Aktif</option>
+                            </select>
+                        </div>
+                        <div class="field">
                             <div class="label">Konsep Dari</div>
                             <select name="pembuat_id">
                                 <option value="">- Pilih Konsep Dari -</option>
@@ -135,6 +142,7 @@
         const units = @json($unitsData ?? []);
         window.items = @json($itemsData ?? []);
         const items = window.items;
+        const previousItems = {{ Illuminate\Support\Js::from(old('items')) }};
         const baseWeightInput = document.getElementById('base-weight-value');
         const baseWeightUnit = document.getElementById('base-weight-unit');
 
@@ -220,6 +228,21 @@
         baseWeightInput?.addEventListener('input', recalcAll);
         baseWeightUnit?.addEventListener('change', recalcAll);
 
+        listRemovalListener();
+        function listRemovalListener() {
+            document.querySelector('[data-repeatable-list]').addEventListener('click', function (event) {
+                const button = event.target.closest('[data-repeatable-remove]');
+                if (!button) return;
+                setTimeout(() => {
+                    const totalKg = getTotalWeightKg();
+                    if (totalKg > 0) {
+                        baseWeightInput.value = Number((totalKg / getUnitConversion(baseWeightUnit.value)).toFixed(6));
+                    }
+                    recalcAll();
+                }, 0);
+            });
+        }
+
         const observer = new MutationObserver(() => { document.querySelectorAll('[data-repeatable-row]').forEach(attachRowListeners); recalcAll(); updateItemOptions(); });
         const list = document.querySelector('[data-repeatable-list]');
         if (list) observer.observe(list, { childList: true });
@@ -244,6 +267,15 @@
             clone.querySelector('[data-calc-percentage]').value = item.weight_kg;
             if (kgUnitId) clone.querySelector('[data-name="weight_unit_id"]').value = kgUnitId;
             attachRowListeners(clone);
+            clone.querySelector('[data-repeatable-remove]').addEventListener('click', function () {
+                clone.remove();
+                refreshRowNames();
+                const totalKg = getTotalWeightKg();
+                if (totalKg > 0) {
+                    baseWeightInput.value = Number((totalKg / getUnitConversion(baseWeightUnit.value)).toFixed(6));
+                }
+                recalcAll();
+            });
         });
         // Set name attributes for form submission (mirroring app.js refreshNames)
         refreshRowNames();
@@ -262,7 +294,10 @@
             });
         }
 
-        document.querySelector('form')?.addEventListener('submit', function (e) {
+        if (Array.isArray(previousItems)) {
+            baseWeightInput.form.previousItems = previousItems;
+        }
+        baseWeightInput.form.addEventListener('submit', function (e) {
             const baseKg = getBaseKg();
             let totalItemKg = 0;
             let hasWeightInput = false;

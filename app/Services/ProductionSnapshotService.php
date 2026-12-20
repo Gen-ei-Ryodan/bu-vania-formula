@@ -35,7 +35,7 @@ class ProductionSnapshotService
 
     protected function buildItems(Production $production): void
     {
-        $conceptItems = $production->concept->items()->get(['item_id', 'percentage']);
+        $conceptItems = $production->concept->items()->get(['item_id', 'percentage', 'weight_kg']);
 
         if ($conceptItems->isEmpty()) {
             throw ValidationException::withMessages([
@@ -45,17 +45,23 @@ class ProductionSnapshotService
 
         $sumPercentage = $conceptItems->sum(fn ($row) => (float) $row->percentage);
 
-        if (abs($sumPercentage - 100.0) > 0.0001) {
+        // Each percentage is stored to four decimal places.
+        $roundingTolerance = $conceptItems->count() * 0.00005;
+
+        if (round(abs($sumPercentage - 100.0), 4) > $roundingTolerance) {
             throw ValidationException::withMessages([
                 'concept_items' => ['Total persen concept harus 100%.'],
             ]);
         }
 
         $target = (float) $production->target_weight_kg;
+        $sumWeightKg = $conceptItems->sum(fn ($row) => (float) $row->weight_kg);
 
         $candidates = $conceptItems
-            ->map(function ($row) use ($target) {
-                $raw = $target * ((float) $row->percentage / 100.0);
+            ->map(function ($row) use ($target, $sumPercentage, $sumWeightKg) {
+                $raw = $sumWeightKg > 0
+                    ? $target * ((float) $row->weight_kg / $sumWeightKg)
+                    : $target * ((float) $row->percentage / $sumPercentage);
 
                 return [
                     'item_id' => (int) $row->item_id,

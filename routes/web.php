@@ -9,6 +9,7 @@ use App\Http\Controllers\Dashboard\LaporanSoreController;
 use App\Http\Controllers\Dashboard\LocationController;
 use App\Http\Controllers\Dashboard\PembuatController;
 use App\Http\Controllers\Dashboard\ProductionController;
+use App\Http\Controllers\Dashboard\ProductionBatchController;
 use App\Http\Controllers\Dashboard\ReportController;
 use App\Http\Controllers\Dashboard\TreatmentProductionController;
 use App\Http\Controllers\Dashboard\UnitController;
@@ -40,6 +41,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/locations/{location}/cages', [LocationController::class, 'storeCage'])->name('locations.cages.store');
         Route::put('/cages/{cage}', [LocationController::class, 'updateCage'])->name('cages.update');
         Route::delete('/cages/{cage}', [LocationController::class, 'destroyCage'])->name('cages.destroy');
+        Route::post('/production-batches/{production}', [ProductionBatchController::class, 'store'])->name('production-batches.store');
         Route::resource('/productions', ProductionController::class)->only(['index', 'create', 'store', 'show', 'edit', 'update', 'destroy']);
         Route::post('/productions/duplicate', [ProductionController::class, 'duplicate'])->name('productions.duplicate');
 

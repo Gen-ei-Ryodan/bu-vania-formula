@@ -481,15 +481,9 @@ class TreatmentProductionController extends Controller
             abort(Response::HTTP_INTERNAL_SERVER_ERROR, 'PDF generator belum terpasang.');
         }
 
-        $cards = (int) $request->query('cards', 9);
-        if (! in_array($cards, [2, 4, 6, 9])) {
-            $cards = 9;
-        }
-
         $pdf = Pdf::loadView('dashboard.treatments.pdf', [
             'production' => $production,
-            'totalCards' => $cards,
-        ]);
+        ])->setPaper('a5', 'portrait');
 
         return $pdf->download('treatment-'.$production->id.'.pdf');
     }

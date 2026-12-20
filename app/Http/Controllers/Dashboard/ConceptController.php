@@ -7,6 +7,7 @@ use App\Models\Concept;
 use App\Models\ConceptItem;
 use App\Models\Category;
 use App\Models\Item;
+use App\Models\LaporanSoreDetail;
 use App\Models\Pembuat;
 use App\Models\Unit;
 use Illuminate\Http\Request;
@@ -21,6 +22,10 @@ class ConceptController extends Controller
 
         if ($request->filled('name')) {
             $query->where('name', 'like', '%'.$request->name.'%');
+        }
+
+        if (in_array($request->query('is_active'), ['0', '1'], true)) {
+            $query->where('is_active', $request->boolean('is_active'));
         }
 
         return view('dashboard.concepts.index', [
@@ -81,6 +86,7 @@ class ConceptController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:concepts,name'],
+            'is_active' => ['sometimes', 'boolean'],
             'pembuat_id' => ['nullable', 'integer', 'exists:pembuats,id'],
             'start_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string'],
@@ -198,6 +204,7 @@ class ConceptController extends Controller
         $concept = DB::transaction(function () use ($validated, $baseWeightKg, $items) {
             $concept = Concept::query()->create([
                 'name' => $validated['name'],
+                'is_active' => $validated['is_active'] ?? true,
                 'pembuat_id' => $validated['pembuat_id'] ?? null,
                 'base_weight_kg' => $baseWeightKg,
                 'start_date' => $validated['start_date'] ?? null,
@@ -238,6 +245,10 @@ class ConceptController extends Controller
             return redirect()->route('concepts.index')->with('error', 'Konsep tidak bisa dihapus karena masih digunakan di produksi.');
         }
 
+        if (LaporanSoreDetail::where('konsep_id', $concept->id)->exists()) {
+            return redirect()->route('concepts.index')->with('error', 'Konsep tidak bisa dihapus karena masih digunakan di laporan sore.');
+        }
+
         $concept->delete();
 
         return redirect()->route('concepts.index')->with('ok', 'Konsep dihapus.');
@@ -267,6 +278,7 @@ class ConceptController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:concepts,name,'.$concept->id],
+            'is_active' => ['sometimes', 'boolean'],
             'pembuat_id' => ['nullable', 'integer', 'exists:pembuats,id'],
             'start_date' => ['nullable', 'date'],
             'notes' => ['nullable', 'string'],
@@ -384,6 +396,7 @@ class ConceptController extends Controller
         DB::transaction(function () use ($concept, $validated, $baseWeightKg, $items) {
             $concept->update([
                 'name' => $validated['name'],
+                'is_active' => $validated['is_active'] ?? $concept->is_active,
                 'pembuat_id' => $validated['pembuat_id'] ?? null,
                 'base_weight_kg' => $baseWeightKg,
                 'start_date' => $validated['start_date'] ?? null,
